@@ -1,0 +1,381 @@
+<! ----
+####################################################################################################################################
+#   Version Date            Prod.Own    Code    Description
+####################################################################################################################################
+#   22      12-Oct-2025     S.K.Sami    Claude  Fixing license bug, tidy up distro package
+####################################################################################################################################
+----- >
+<!DOCTYPE html>
+<html>
+<head>
+    <title>BadminCAB - License Activation</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='BadminPorul.png') }}">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .license-container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+        
+        .license-status {
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .status-valid {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        
+        .status-invalid {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        
+        .status-trial {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+        }
+        
+        .machine-id {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 14px;
+            margin: 20px 0;
+            border: 1px solid #dee2e6;
+        }
+        
+        .input-group {
+            margin: 20px 0;
+            text-align: left;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        
+        .input-group input:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+        
+        .button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .button-secondary {
+            background: #28a745;
+        }
+        
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .message-success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        
+        .message-error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        
+        .trial-info {
+            background: #e3f2fd;
+            border: 1px solid #bbdefb;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .trial-info h3 {
+            margin-top: 0;
+            color: #1976d2;
+        }
+        
+        .trial-info ul {
+            text-align: left;
+            margin: 10px 0;
+        }
+        
+        .continue-link {
+            margin-top: 30px;
+        }
+        
+        .continue-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        .continue-link a:hover {
+            text-decoration: underline;
+        }
+        
+        .license-details {
+            text-align: left;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .license-details h4 {
+            margin-top: 0;
+            color: #333;
+        }
+        
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            padding: 8px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .detail-label {
+            font-weight: bold;
+            color: #666;
+        }
+        
+        .detail-value {
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="license-container">
+        <div class="logo">BadminCAB</div>
+        <div class="subtitle">Court Allocation Board Software</div>
+        
+        {% if license_info and license_info.valid %}
+        <!-- Valid License Display -->
+        <div class="license-status status-valid">
+            <h2>License Active</h2>
+            <p>Your software is properly licensed and ready to use.</p>
+        </div>
+        
+        <div class="license-details">
+            <h4>License Information</h4>
+            <div class="detail-row">
+                <span class="detail-label">License Type:</span>
+                <span class="detail-value">{{ license_info.license_type|title }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Expires:</span>
+                <span class="detail-value">{{ license_info.expires_at.strftime('%B %d, %Y') }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Days Remaining:</span>
+                <span class="detail-value">{{ license_info.remaining_days }} days</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Max Players:</span>
+                <span class="detail-value">{{ license_info.max_players }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Max Courts:</span>
+                <span class="detail-value">{{ license_info.max_courts }}</span>
+            </div>
+        </div>
+        
+        <div class="continue-link">
+            <a href="/">Continue to Application →</a>
+        </div>
+        
+        {% else %}
+        <!-- Invalid/No License Display -->
+        {% if license_info and license_info.expired %}
+        <!-- License Expired - No Trial Option -->
+        <div class="license-status" style="background: #fff3cd; border: 1px solid #ffc107; color: #856404;">
+            <h2>⚠️ License Expired</h2>
+            <p>Your {{ license_info.license_type|title }} license expired on {{ license_info.expired_date.strftime('%B %d, %Y') }}</p>
+            <p><strong>Please contact BadmiPorul for a new license.</strong></p>
+        </div>
+        
+        <div class="machine-id">
+            <strong>Machine ID:</strong> {{ machine_id }}<br>
+            <small>Send this ID to BadmiPorul to receive a new license</small>
+        </div>
+        
+        <div class="trial-info" style="background: #f8d7da; border: 1px solid #f5c6cb;">
+            <h3 style="color: #721c24;">Trial Not Available</h3>
+            <p>This machine has already used a license. Trial activation is not available after a license expires.</p>
+            <p><strong>To continue using the software:</strong></p>
+            <ul>
+                <li>Contact BadmiPorul with your Machine ID (shown above)</li>
+                <li>BadmiPorul will generate a new license token for your machine</li>
+                <li>Paste the license token below to activate</li>
+            </ul>
+        </div>
+        
+        {% else %}
+        <!-- No License Yet - Trial Available -->
+        <div class="license-status status-invalid">
+            <h2>License Required</h2>
+            <p>{% if license_info %}{{ license_info.error }}{% else %}No valid license found{% endif %}</p>
+        </div>
+        
+        <div class="machine-id">
+            <strong>Machine ID:</strong> {{ machine_id }}<br>
+            <small>Send this ID to BadmiPorul to receive your license</small>
+        </div>
+        
+        <!-- License Activation Instructions -->
+        <div class="trial-info">
+            <h3>How to Get a License</h3>
+            <p><strong>Option 1: Trial License (30 days)</strong></p>
+            <ul>
+                <li>Contact BadmiPorul to receive a trial key</li>
+                <li>Enter the trial key below to activate 30-day trial</li>
+                <li>Trial includes full feature access</li>
+                <li>Up to 50 players and 10 courts</li>
+            </ul>
+            
+            <p style="margin-top: 20px;"><strong>Option 2: Full License</strong></p>
+            <ul>
+                <li>Send your Machine ID (shown above) to BadmiPorul</li>
+                <li>BadmiPorul will generate a license file for your machine</li>
+                <li>Copy and paste the license token below</li>
+                <li>Full license: 100 players, 20 courts, extended validity</li>
+            </ul>
+        </div>
+        {% endif %}
+        
+        <!-- License Activation Section (Always shown) -->
+        <div class="input-group">
+            <label for="license-key">{% if license_info and license_info.expired %}Enter New License Token:{% else %}Enter Trial Key or License Token:{% endif %}</label>
+            <textarea id="license-key" rows="4" placeholder="{% if license_info and license_info.expired %}Paste new license token from BadmiPorul...{% else %}Enter trial key (e.g., TRIAL-20XX-XXXXXXXX) or paste full license token here...{% endif %}" 
+                   style="width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 8px; font-size: 14px; font-family: monospace; box-sizing: border-box; resize: vertical;"></textarea>
+        </div>
+        
+        <button id="activate-btn" class="button" onclick="activateLicense()">
+            Activate License
+        </button>
+        
+        <!-- Message Display -->
+        <div id="message" style="display: none;"></div>
+        {% endif %}
+    </div>
+
+    <script>
+        async function activateLicense() {
+            const licenseKey = document.getElementById('license-key').value.trim();
+            
+            if (!licenseKey) {
+                showMessage('Please enter a trial key or license token', 'error');
+                return;
+            }
+            
+            const btn = document.getElementById('activate-btn');
+            btn.disabled = true;
+            btn.textContent = 'Activating...';
+            
+            try {
+                const response = await fetch('/activate_license', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ license_key: licenseKey })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showMessage(data.message, 'success');
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 2000);
+                } else {
+                    showMessage('Activation failed: ' + data.error, 'error');
+                    btn.disabled = false;
+                    btn.textContent = 'Activate License';
+                }
+            } catch (error) {
+                showMessage('Network error. Please try again.', 'error');
+                btn.disabled = false;
+                btn.textContent = 'Activate License';
+            }
+        }
+        
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = text;
+            messageDiv.className = `message message-${type}`;
+            messageDiv.style.display = 'block';
+        }
+    </script>
+    </script>
+</body>
+</html>

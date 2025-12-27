@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>BadminCAB - Import/Export Transactions</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='BadminPorul.png') }}">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 1200px;
+            margin: auto;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            border-bottom: 3px solid #007bff;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #555;
+            margin-top: 30px;
+            border-bottom: 2px solid #ddd;
+            padding-bottom: 8px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .stat-card .label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #007bff;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            margin: 5px;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #0056b3;
+        }
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #218838;
+        }
+        .btn-warning {
+            background: #ffc107;
+            color: #000;
+        }
+        .btn-warning:hover {
+            background: #e0a800;
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+        
+        textarea {
+            width: 100%;
+            min-height: 300px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        
+        .upload-area {
+            border: 2px dashed #007bff;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .upload-area:hover {
+            background: #f8f9fa;
+            border-color: #0056b3;
+        }
+        .upload-area input[type="file"] {
+            display: none;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+        .alert-success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .alert-error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .alert-warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+        }
+        .alert-info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        
+        .instructions {
+            background: #e7f3ff;
+            border: 1px solid #bee5eb;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .instructions h3 {
+            margin-top: 0;
+            color: #0c5460;
+        }
+        .instructions ol {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        .instructions li {
+            margin: 8px 0;
+        }
+        
+        .error-list {
+            max-height: 300px;
+            overflow-y: auto;
+            background: white;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .error-item {
+            padding: 8px;
+            margin: 5px 0;
+            background: #fff3cd;
+            border-left: 3px solid #ffc107;
+            border-radius: 3px;
+        }
+        
+        @media print {
+            .no-print {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📥 Import/Export Transactions</h1>
+        
+        <!-- Current Summary -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="label">Total Transactions</div>
+                <div class="value">{{ summary.total_transactions or 0 }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Total Players</div>
+                <div class="value">{{ summary.total_players or 0 }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Total Charges</div>
+                <div class="value">${{ "%.2f"|format(summary.total_charges or 0) }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Total Payments</div>
+                <div class="value">${{ "%.2f"|format(summary.total_payments or 0) }}</div>
+            </div>
+        </div>
+        
+        {% if summary.date_range %}
+        <div class="alert alert-info">
+            <strong>Date Range:</strong> {{ summary.date_range }}
+        </div>
+        {% endif %}
+        
+        <!-- Export Section -->
+        <div class="section">
+            <h2>📤 Export Options</h2>
+            <p>Download current transaction data or create a template for bulk entry.</p>
+            
+            <button class="btn btn-primary" onclick="downloadTemplate()">
+                📝 Download Template (for bulk entry)
+            </button>
+            
+            <button class="btn btn-success" onclick="downloadTransactions()">
+                📥 Download Current Transactions
+            </button>
+            
+            <button class="btn btn-warning" onclick="exportBackup()">
+                💾 Create Full Backup
+            </button>
+        </div>
+        
+        <!-- Import Instructions -->
+        <div class="instructions">
+            <h3>📋 How to Import Bulk Transactions</h3>
+            <ol>
+                <li><strong>Download Template:</strong> Click "Download Template" button above</li>
+                <li><strong>Fill in Transactions:</strong> Open in Excel/Google Sheets and fill in your data</li>
+                <li><strong>Format Requirements:</strong>
+                    <ul>
+                        <li>player_name: Must match exactly with Players.csv</li>
+                        <li>date: YYYY-MM-DD or YYYY-MM-DD HH:MM:SS</li>
+                        <li>type: "charge" or "payment"</li>
+                        <li>category: session_fee, subscription, purchase, custom, payment, refund</li>
+                        <li>amount: Numeric (e.g., 12.50)</li>
+                        <li>status: "pending" or "completed"</li>
+                    </ul>
+                </li>
+                <li><strong>Import:</strong> Upload file or paste content below</li>
+                <li><strong>Verify:</strong> Check for errors, then confirm import</li>
+                <li><strong>Rebuild:</strong> Click "Rebuild Accounts" to update all summaries</li>
+            </ol>
+        </div>
+        
+        <!-- Upload File Section -->
+        <div class="section">
+            <h2>📤 Upload CSV File</h2>
+            <div class="upload-area" onclick="document.getElementById('file-upload').click()">
+                <p style="font-size: 48px; margin: 0;">📁</p>
+                <p style="font-size: 18px; margin: 10px 0;"><strong>Click to Upload CSV File</strong></p>
+                <p style="color: #666;">or drag and drop file here</p>
+                <input type="file" id="file-upload" accept=".csv" onchange="handleFileUpload(event)">
+            </div>
+        </div>
+        
+        <!-- Paste CSV Section -->
+        <div class="section">
+            <h2>📋 Paste CSV Content</h2>
+            <p>Copy and paste CSV content from Excel or text editor:</p>
+            <textarea id="csv-content" placeholder="Paste CSV content here...
+Example:
+transaction_id,player_name,date,type,category,amount,description,session_date,status
+TXN-001,John Smith,2025-12-01,payment,payment,50.00,Cash payment,2025-12-01,completed
+TXN-002,Jane Doe,2025-12-01,charge,session_fee,12.00,Session fee,2025-12-01,pending"></textarea>
+            
+            <div style="margin-top: 15px;">
+                <button class="btn btn-success" onclick="validateAndImport()">
+                    ✅ Validate & Import
+                </button>
+                <button class="btn btn-secondary" onclick="clearContent()">
+                    🗑️ Clear
+                </button>
+            </div>
+        </div>
+        
+        <!-- Results Section -->
+        <div id="results-section" style="display: none;">
+            <div class="section">
+                <h2>📊 Import Results</h2>
+                <div id="results-content"></div>
+            </div>
+        </div>
+        
+        <!-- Rebuild Section -->
+        <div class="section">
+            <h2>🔄 Rebuild Account Summaries</h2>
+            <p>After importing transactions, rebuild player accounts to update all balances and summaries.</p>
+            
+            <div class="alert alert-warning">
+                <strong>⚠️ Important:</strong> This will recalculate all player balances based on transaction history.
+                Make sure all transactions are imported before rebuilding.
+            </div>
+            
+            <button class="btn btn-primary" onclick="rebuildAccounts()">
+                🔄 Rebuild All Accounts
+            </button>
+        </div>
+        
+        <!-- Navigation -->
+        <div style="text-align: center; margin-top: 30px;" class="no-print">
+            <button class="btn btn-secondary" onclick="window.location.href='/accounts'">
+                ← Back to Accounts
+            </button>
+            <button class="btn btn-secondary" onclick="window.location.href='/'">
+                🏠 Home
+            </button>
+        </div>
+    </div>
+    
+    <script>
+        // Download template
+        function downloadTemplate() {
+            window.location.href = '/export_transactions_template';
+        }
+        
+        // Download current transactions
+        function downloadTransactions() {
+            window.location.href = '/download_transactions_csv';
+        }
+        
+        // Create backup
+        async function exportBackup() {
+            try {
+                const response = await fetch('/export_all_accounts');
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert('success', result.message);
+                } else {
+                    showAlert('error', 'Error: ' + result.error);
+                }
+            } catch (error) {
+                showAlert('error', 'Error creating backup: ' + error);
+            }
+        }
+        
+        // Handle file upload
+        async function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            showAlert('info', 'Uploading and validating ' + file.name + '...');
+            
+            try {
+                const response = await fetch('/upload_transactions_file', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                displayResults(result);
+            } catch (error) {
+                showAlert('error', 'Error uploading file: ' + error);
+            }
+        }
+        
+        // Validate and import pasted content
+        async function validateAndImport() {
+            const content = document.getElementById('csv-content').value.trim();
+            
+            if (!content) {
+                showAlert('error', 'Please paste CSV content first');
+                return;
+            }
+            
+            showAlert('info', 'Validating and importing transactions...');
+            
+            try {
+                const response = await fetch('/import_transactions', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ csv_content: content, source_type: 'manual' })
+                });
+                
+                const result = await response.json();
+                displayResults(result);
+            } catch (error) {
+                showAlert('error', 'Error importing: ' + error);
+            }
+        }
+        
+        // Display import results
+        function displayResults(result) {
+            const section = document.getElementById('results-section');
+            const content = document.getElementById('results-content');
+            
+            section.style.display = 'block';
+            
+            if (result.success) {
+                let html = `<div class="alert alert-success">
+                    <strong>✅ Success!</strong> ${result.message}
+                </div>`;
+                
+                if (result.summary) {
+                    html += `<div class="alert alert-info">
+                        <strong>Summary:</strong><br>
+                        Total Rows: ${result.summary.total_rows || 0}<br>
+                        Valid Transactions: ${result.summary.valid_transactions || 0}<br>
+                        Imported: ${result.summary.imported || 0}<br>
+                        Errors: ${result.summary.errors || 0}
+                    </div>`;
+                }
+                
+                if (result.errors && result.errors.length > 0) {
+                    html += `<div class="alert alert-warning">
+                        <strong>⚠️ Warnings (${result.errors.length}):</strong>
+                        <div class="error-list">`;
+                    
+                    result.errors.forEach(error => {
+                        html += `<div class="error-item">${error}</div>`;
+                    });
+                    
+                    html += `</div></div>`;
+                }
+                
+                html += `<div class="alert alert-info">
+                    <strong>Next Step:</strong> Click "Rebuild All Accounts" below to update player balances.
+                </div>`;
+                
+                content.innerHTML = html;
+                
+                // Scroll to results
+                section.scrollIntoView({ behavior: 'smooth' });
+            } else {
+                let html = `<div class="alert alert-error">
+                    <strong>❌ Import Failed</strong><br>
+                    ${result.error || 'Unknown error'}
+                </div>`;
+                
+                if (result.errors && result.errors.length > 0) {
+                    html += `<div class="alert alert-error">
+                        <strong>Errors Found:</strong>
+                        <div class="error-list">`;
+                    
+                    result.errors.forEach(error => {
+                        html += `<div class="error-item">${error}</div>`;
+                    });
+                    
+                    html += `</div></div>`;
+                }
+                
+                content.innerHTML = html;
+                section.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+        
+        // Rebuild accounts
+        async function rebuildAccounts() {
+            const confirmed = confirm('This will recalculate all player balances based on transaction history. Continue?');
+            if (!confirmed) return;
+            
+            showAlert('info', 'Rebuilding account summaries...');
+            
+            try {
+                const response = await fetch('/rebuild_accounts', {
+                    method: 'POST'
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert('success', `✅ ${result.message}. Accounts rebuilt for ${result.accounts_count} players.`);
+                    
+                    // Refresh summary
+                    setTimeout(() => {
+                        location.reload();
+                    }, 2000);
+                } else {
+                    showAlert('error', 'Error: ' + result.error);
+                }
+            } catch (error) {
+                showAlert('error', 'Error rebuilding accounts: ' + error);
+            }
+        }
+        
+        // Clear content
+        function clearContent() {
+            document.getElementById('csv-content').value = '';
+            document.getElementById('results-section').style.display = 'none';
+        }
+        
+        // Show alert
+        function showAlert(type, message) {
+            const alertClass = `alert-${type}`;
+            const alertHtml = `<div class="alert ${alertClass}">${message}</div>`;
+            
+            // Insert at top of container
+            const container = document.querySelector('.container');
+            const existingAlert = container.querySelector('.alert');
+            if (existingAlert) {
+                existingAlert.remove();
+            }
+            
+            container.insertAdjacentHTML('afterbegin', alertHtml);
+            
+            // Auto-remove info alerts after 5 seconds
+            if (type === 'info') {
+                setTimeout(() => {
+                    const alert = container.querySelector('.alert-info');
+                    if (alert) alert.remove();
+                }, 5000);
+            }
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

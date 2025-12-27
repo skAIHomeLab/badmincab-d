@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>BadminCAB - Email Configuration</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='BadminPorul.png') }}">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 800px;
+            margin: auto;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            border-bottom: 3px solid #007bff;
+            padding-bottom: 10px;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-left: 15px;
+        }
+        .status-enabled {
+            background: #28a745;
+            color: white;
+        }
+        .status-disabled {
+            background: #dc3545;
+            color: white;
+        }
+        .info-box {
+            background: #e7f3ff;
+            border: 1px solid #bee5eb;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .warning-box {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        .form-group input:focus {
+            border-color: #007bff;
+            outline: none;
+        }
+        .form-group small {
+            display: block;
+            margin-top: 5px;
+            color: #666;
+        }
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            margin: 5px;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #0056b3;
+        }
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #218838;
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .alert-success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .alert-error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .alert-info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        .config-details {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .config-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .config-row:last-child {
+            border-bottom: none;
+        }
+        .config-label {
+            font-weight: bold;
+            color: #666;
+        }
+        .config-value {
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📧 Email Configuration
+            {% if config.email_enabled %}
+            <span class="status-badge status-enabled">✓ Enabled</span>
+            {% else %}
+            <span class="status-badge status-disabled">✗ Disabled</span>
+            {% endif %}
+        </h1>
+        
+        <div class="info-box">
+            <h3>📋 Email Configuration Instructions</h3>
+            <p><strong>To enable email functionality:</strong></p>
+            <ol>
+                <li>Enter your Outlook/Hotmail email address below</li>
+                <li>Generate an <strong>App Password</strong> from your Microsoft account</li>
+                <li>Test the connection to verify settings</li>
+                <li>Save the configuration</li>
+            </ol>
+            <p style="margin-top: 15px;"><strong>How to get an App Password:</strong></p>
+            <ol>
+                <li>Go to <a href="https://account.microsoft.com/security" target="_blank">Microsoft Security Settings</a></li>
+                <li>Select "Advanced security options"</li>
+                <li>Under "App passwords", click "Create a new app password"</li>
+                <li>Copy the generated password and paste it below</li>
+            </ol>
+        </div>
+        
+        {% if config.email_enabled %}
+        <div class="config-details">
+            <h3>Current Configuration</h3>
+            <div class="config-row">
+                <span class="config-label">SMTP Server:</span>
+                <span class="config-value">{{ config.smtp_server }}</span>
+            </div>
+            <div class="config-row">
+                <span class="config-label">Port:</span>
+                <span class="config-value">{{ config.smtp_port }}</span>
+            </div>
+            <div class="config-row">
+                <span class="config-label">Sender Email:</span>
+                <span class="config-value">{{ config.sender_email or 'Not configured' }}</span>
+            </div>
+            <div class="config-row">
+                <span class="config-label">Password Status:</span>
+                <span class="config-value">{{ 'Configured ✓' if config.has_password else 'Not configured' }}</span>
+            </div>
+        </div>
+        {% else %}
+        <div class="warning-box">
+            <strong>⚠️ Email Not Configured</strong>
+            <p>Email functionality is currently disabled. Configure your email credentials below to enable sending account statements via email.</p>
+        </div>
+        {% endif %}
+        
+        <div id="message-area"></div>
+        
+        <h2>Email Credentials</h2>
+        
+        <div class="form-group">
+            <label for="sender-email">Email Address (Outlook/Hotmail) *</label>
+            <input type="email" id="sender-email" value="{{ config.sender_email or '' }}" 
+                   placeholder="your-email@outlook.com">
+            <small>Your Outlook or Hotmail email address</small>
+        </div>
+        
+        <div class="form-group">
+            <label for="sender-password">App Password *</label>
+            <input type="password" id="sender-password" placeholder="Enter app password">
+            <small>Use an app-specific password from Microsoft Security settings (not your regular password)</small>
+        </div>
+        
+        <div style="margin-top: 30px; text-align: center;">
+            <button class="btn btn-primary" onclick="testConnection()">🔍 Test Connection</button>
+            <button class="btn btn-success" onclick="saveConfiguration()">💾 Save Configuration</button>
+            <button class="btn btn-secondary" onclick="window.location.href='/accounts'">← Back to Accounts</button>
+        </div>
+    </div>
+    
+    <script>
+        async function testConnection() {
+            const email = document.getElementById('sender-email').value.trim();
+            const password = document.getElementById('sender-password').value.trim();
+            
+            if (!email || !password) {
+                showMessage('Please enter both email and password', 'error');
+                return;
+            }
+            
+            showMessage('Testing connection...', 'info');
+            
+            try {
+                const response = await fetch('/test_email_config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        sender_email: email,
+                        sender_password: password
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showMessage('✓ ' + result.message + ' You can now save the configuration.', 'success');
+                } else {
+                    showMessage('✗ ' + result.message, 'error');
+                }
+            } catch (error) {
+                showMessage('Error testing connection: ' + error, 'error');
+            }
+        }
+        
+        async function saveConfiguration() {
+            const email = document.getElementById('sender-email').value.trim();
+            const password = document.getElementById('sender-password').value.trim();
+            
+            if (!email || !password) {
+                showMessage('Please enter both email and password', 'error');
+                return;
+            }
+            
+            showMessage('Saving configuration...', 'info');
+            
+            try {
+                const response = await fetch('/save_email_config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        sender_email: email,
+                        sender_password: password
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showMessage('✓ ' + result.message + ' Email is now enabled!', 'success');
+                    
+                    // Reload page after 2 seconds to show updated status
+                    setTimeout(() => {
+                        location.reload();
+                    }, 2000);
+                } else {
+                    showMessage('✗ ' + result.error, 'error');
+                }
+            } catch (error) {
+                showMessage('Error saving configuration: ' + error, 'error');
+            }
+        }
+        
+        function showMessage(text, type) {
+            const messageArea = document.getElementById('message-area');
+            messageArea.innerHTML = `<div class="alert alert-${type}">${text}</div>`;
+            
+            // Scroll to message
+            messageArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+    </script>
+</body>
+</html>

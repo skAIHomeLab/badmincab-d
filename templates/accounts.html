@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>BadminCAB - Accounts Management</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='BadminPorul.png') }}">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 1400px;
+            margin: auto;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            border-bottom: 3px solid #007bff;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #555;
+            margin-top: 30px;
+            border-bottom: 2px solid #ddd;
+            padding-bottom: 8px;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ddd;
+        }
+        .tab {
+            padding: 12px 24px;
+            background: #f8f9fa;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            border-radius: 5px 5px 0 0;
+            transition: all 0.3s;
+        }
+        .tab:hover {
+            background: #e9ecef;
+        }
+        .tab.active {
+            background: #007bff;
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stat-card.warning {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        .stat-card.success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .stat-card .label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        table th {
+            background: #007bff;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: bold;
+        }
+        table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #ddd;
+        }
+        table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .filters {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .filter-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: end;
+        }
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        .filter-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        .filter-group input, .filter-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #0056b3;
+        }
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #218838;
+        }
+        .btn-warning {
+            background: #ffc107;
+            color: #000;
+        }
+        .btn-warning:hover {
+            background: #e0a800;
+        }
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .modal-content h2 {
+            margin-top: 0;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        
+        .badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .badge-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .badge-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .badge-info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+        
+        .player-select-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .player-checkbox {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .player-checkbox:hover {
+            border-color: #007bff;
+            background: #f8f9fa;
+        }
+        .player-checkbox input[type="checkbox"] {
+            margin-right: 8px;
+        }
+        
+        @media print {
+            .no-print {
+                display: none;
+            }
+            body {
+                background: white;
+            }
+            .container {
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💰 Accounts Management</h1>
+        
+        <div class="tabs no-print">
+            <button class="tab active" onclick="switchTab('overview')">Overview</button>
+            <button class="tab" onclick="switchTab('transactions')">Transactions</button>
+            <button class="tab" onclick="switchTab('subscriptions')">Subscriptions</button>
+            <button class="tab" onclick="switchTab('purchases')">Shared Purchases</button>
+            <button class="tab" onclick="switchTab('payments')">Record Payment</button>
+        </div>
+        
+        <!-- Overview Tab -->
+        <div id="overview" class="tab-content active">
+            <div class="stats-grid">
+                <div class="stat-card warning">
+                    <div class="label">Total Outstanding</div>
+                    <div class="value">${{ total_outstanding }}</div>
+                </div>
+                <div class="stat-card success">
+                    <div class="label">Total Collected</div>
+                    <div class="value">${{ total_collected }}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">Active Subscriptions</div>
+                    <div class="value">{{ active_subscriptions }}</div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="label">Expired Subscriptions</div>
+                    <div class="value">{{ expired_subscriptions }}</div>
+                </div>
+            </div>
+            
+            <h2>All Player Accounts</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Player Name</th>
+                        <th>Total Charges</th>
+                        <th>Total Payments</th>
+                        <th>Outstanding Balance</th>
+                        <th>Last Updated</th>
+                        <th class="no-print">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for account in accounts %}
+                    <tr>
+                        <td><strong>{{ account.player_name }}</strong></td>
+                        <td>${{ account.total_charges }}</td>
+                        <td>${{ account.total_payments }}</td>
+                        <td>
+                            <strong style="color: {% if account.outstanding_balance|float > 0 %}#dc3545{% else %}#28a745{% endif %}">
+                                ${{ account.outstanding_balance }}
+                            </strong>
+                        </td>
+                        <td>{{ account.last_updated }}</td>
+                        <td class="no-print">
+                            <button class="btn btn-primary" onclick="viewPlayerDetails('{{ account.player_name }}')">View Details</button>
+                            <button class="btn btn-success" onclick="openPaymentModal('{{ account.player_name }}')">Record Payment</button>
+                            <button class="btn btn-secondary" onclick="emailStatement('{{ account.player_name }}')">📧 Email</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Transactions Tab -->
+        <div id="transactions" class="tab-content">
+            <h2>Transaction History</h2>
+            
+            <div class="filters no-print">
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label>Player</label>
+                        <select id="filter-player" onchange="applyFilters()">
+                            <option value="">All Players</option>
+                            {% for player in all_players %}
+                            <option value="{{ player.name }}">{{ player.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Type</label>
+                        <select id="filter-type" onchange="applyFilters()">
+                            <option value="">All Types</option>
+                            <option value="charge">Charges</option>
+                            <option value="payment">Payments</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Category</label>
+                        <select id="filter-category" onchange="applyFilters()">
+                            <option value="">All Categories</option>
+                            <option value="session_fee">Session Fees</option>
+                            <option value="subscription">Subscriptions</option>
+                            <option value="purchase">Purchases</option>
+                            <option value="custom">Custom</option>
+                            <option value="payment">Payments</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Start Date</label>
+                        <input type="date" id="filter-start-date" onchange="applyFilters()">
+                    </div>
+                    <div class="filter-group">
+                        <label>End Date</label>
+                        <input type="date" id="filter-end-date" onchange="applyFilters()">
+                    </div>
+                    <div class="filter-group">
+                        <label>&nbsp;</label>
+                        <button class="btn btn-secondary" onclick="clearFilters()">Clear Filters</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="transactions-table"></div>
+        </div>
+        
+        <!-- Subscriptions Tab -->
+        <div id="subscriptions" class="tab-content">
+            <h2>Subscription Management</h2>
+            
+            <button class="btn btn-primary no-print" onclick="openSubscriptionModal()">+ Add Subscription</button>
+            
+            <table style="margin-top: 20px;">
+                <thead>
+                    <tr>
+                        <th>Player Name</th>
+                        <th>Type</th>
+                        <th>Start Date</th>
+                        <th>Expiry Date</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Auto-Renew</th>
+                        <th class="no-print">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="subscriptions-table">
+                    <!-- Populated via JavaScript -->
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Shared Purchases Tab -->
+        <div id="purchases" class="tab-content">
+            <h2>Shared Purchases</h2>
+            
+            <button class="btn btn-primary no-print" onclick="openPurchaseModal()">+ Add Shared Purchase</button>
+            
+            <table style="margin-top: 20px;">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Item Name</th>
+                        <th>Total Amount</th>
+                        <th>Split Between</th>
+                        <th>Individual Share</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody id="purchases-table">
+                    <!-- Populated via JavaScript -->
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Payments Tab -->
+        <div id="payments" class="tab-content">
+            <h2>Record Payment</h2>
+            
+            <div style="max-width: 600px; margin: 20px auto;">
+                <div class="form-group">
+                    <label>Player Name *</label>
+                    <select id="payment-player" required>
+                        <option value="">Select Player</option>
+                        {% for player in all_players %}
+                        <option value="{{ player.name }}">{{ player.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Payment Date *</label>
+                    <input type="date" id="payment-date" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Payment Amount ($) *</label>
+                    <input type="number" id="payment-amount" step="0.01" min="0" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Payment Method</label>
+                    <select id="payment-method">
+                        <option value="cash">Cash</option>
+                        <option value="bank_transfer">Bank Transfer</option>
+                        <option value="credit_card">Credit Card</option>
+                        <option value="paypal">PayPal</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea id="payment-notes" rows="3"></textarea>
+                </div>
+                
+                <button class="btn btn-success" onclick="recordPayment()" style="width: 100%; padding: 15px;">💵 Record Payment</button>
+            </div>
+        </div>
+        
+        <div class="action-buttons no-print">
+            <button class="btn btn-primary" onclick="window.location.href='/accounts/import_export'">📥 Import/Export</button>
+			<button class="btn btn-primary" onclick="window.location.href='/email_config'">📧 Email Settings</button>
+            <button class="btn btn-secondary" onclick="window.location.href='/'">🏠 Home</button>
+            <button class="btn btn-primary" onclick="window.print()">🖨️ Print</button>
+        </div>
+    </div>
+    
+    <!-- Payment Modal -->
+    <div id="payment-modal" class="modal">
+        <div class="modal-content">
+            <h2>Record Payment</h2>
+            <div class="form-group">
+                <label>Player: <strong id="modal-player-name"></strong></label>
+                <input type="hidden" id="modal-player">
+            </div>
+            <div class="form-group">
+                <label>Payment Date *</label>
+                <input type="date" id="modal-payment-date" required>
+            </div>
+            <div class="form-group">
+                <label>Payment Amount ($) *</label>
+                <input type="number" id="modal-payment-amount" step="0.01" min="0" required>
+            </div>
+            <div class="form-group">
+                <label>Payment Method</label>
+                <select id="modal-payment-method">
+                    <option value="cash">Cash</option>
+                    <option value="bank_transfer">Bank Transfer</option>
+                    <option value="credit_card">Credit Card</option>
+                    <option value="paypal">PayPal</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Notes</label>
+                <textarea id="modal-payment-notes" rows="3"></textarea>
+            </div>
+            <div class="action-buttons">
+                <button class="btn btn-success" onclick="submitModalPayment()">Record Payment</button>
+                <button class="btn btn-secondary" onclick="closeModal('payment-modal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Subscription Modal -->
+    <div id="subscription-modal" class="modal">
+        <div class="modal-content">
+            <h2>Add/Renew Subscription</h2>
+            <div class="form-group">
+                <label>Player Name *</label>
+                <select id="sub-player" required>
+                    <option value="">Select Player</option>
+                    {% for player in all_players %}
+                    {% if player.type == 'full' %}
+                    <option value="{{ player.name }}">{{ player.name }}</option>
+                    {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Start Date *</label>
+                <input type="date" id="sub-start-date" required>
+            </div>
+            <div class="form-group">
+                <label>Subscription Type *</label>
+                <select id="sub-type" onchange="updateSubAmount()">
+                    <option value="monthly">Monthly</option>
+                    <option value="quarterly">Quarterly (3 months)</option>
+                    <option value="annual">Annual (12 months)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Duration (months) *</label>
+                <input type="number" id="sub-duration" value="1" min="1" onchange="updateSubAmount()">
+            </div>
+            <div class="form-group">
+                <label>Amount ($) *</label>
+                <input type="number" id="sub-amount" step="0.01" min="0" required>
+            </div>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="sub-auto-renew">
+                    Auto-renew subscription
+                </label>
+            </div>
+            <div class="action-buttons">
+                <button class="btn btn-success" onclick="submitSubscription()">Add Subscription</button>
+                <button class="btn btn-secondary" onclick="closeModal('subscription-modal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Purchase Modal -->
+    <div id="purchase-modal" class="modal">
+        <div class="modal-content">
+            <h2>Add Shared Purchase</h2>
+            <div class="form-group">
+                <label>Purchase Date *</label>
+                <input type="date" id="purchase-date" required>
+            </div>
+            <div class="form-group">
+                <label>Item Name *</label>
+                <input type="text" id="purchase-item" required>
+            </div>
+            <div class="form-group">
+                <label>Total Amount ($) *</label>
+                <input type="number" id="purchase-amount" step="0.01" min="0" required onchange="updateShareAmount()">
+            </div>
+            <div class="form-group">
+                <label>Split Between (select players) *</label>
+                <div class="player-select-grid" id="purchase-players">
+                    {% for player in all_players %}
+                    <label class="player-checkbox">
+                        <input type="checkbox" value="{{ player.name }}" onchange="updateShareAmount()">
+                        {{ player.name }}
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Individual Share: $<span id="individual-share">0.00</span></label>
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea id="purchase-description" rows="3"></textarea>
+            </div>
+            <div class="action-buttons">
+                <button class="btn btn-success" onclick="submitPurchase()">Add Purchase</button>
+                <button class="btn btn-secondary" onclick="closeModal('purchase-modal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Player Details Modal -->
+    <div id="player-details-modal" class="modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <h2>Player Account Details</h2>
+            <div id="player-details-content">
+                <!-- Populated via JavaScript -->
+            </div>
+            <div class="action-buttons">
+                <button class="btn btn-secondary" onclick="closeModal('player-details-modal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+            
+            if (tabName === 'transactions') {
+                loadTransactions();
+            } else if (tabName === 'subscriptions') {
+                loadSubscriptions();
+            } else if (tabName === 'purchases') {
+                loadPurchases();
+            }
+        }
+        
+        // Modal functions
+        function openPaymentModal(playerName) {
+            document.getElementById('modal-player').value = playerName;
+            document.getElementById('modal-player-name').textContent = playerName;
+            document.getElementById('modal-payment-date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('modal-payment-amount').value = '';
+            document.getElementById('modal-payment-notes').value = '';
+            document.getElementById('payment-modal').style.display = 'flex';
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+        
+        function openSubscriptionModal() {
+            document.getElementById('subscription-modal').style.display = 'flex';
+            document.getElementById('sub-start-date').value = new Date().toISOString().split('T')[0];
+            updateSubAmount();
+        }
+        
+        function openPurchaseModal() {
+            document.getElementById('purchase-modal').style.display = 'flex';
+            document.getElementById('purchase-date').value = new Date().toISOString().split('T')[0];
+            document.querySelectorAll('#purchase-players input[type="checkbox"]').forEach(cb => cb.checked = false);
+            updateShareAmount();
+        }
+        
+        // Payment functions
+        async function recordPayment() {
+            const player = document.getElementById('payment-player').value;
+            const paymentDate = document.getElementById('payment-date').value;
+            const amount = document.getElementById('payment-amount').value;
+            const method = document.getElementById('payment-method').value;
+            const notes = document.getElementById('payment-notes').value;
+            
+            if (!player || !amount || !paymentDate) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/record_payment', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        player, 
+                        amount: parseFloat(amount), 
+                        method, 
+                        notes,
+                        payment_date: paymentDate
+                    })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    alert('Payment recorded successfully!');
+                    document.getElementById('payment-player').value = '';
+                    document.getElementById('payment-date').value = '';
+                    document.getElementById('payment-amount').value = '';
+                    document.getElementById('payment-notes').value = '';
+                    location.reload();
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                alert('Error recording payment: ' + error);
+            }
+        }
+        
+        async function submitModalPayment() {
+            const player = document.getElementById('modal-player').value;
+            const paymentDate = document.getElementById('modal-payment-date').value;
+            const amount = document.getElementById('modal-payment-amount').value;
+            const method = document.getElementById('modal-payment-method').value;
+            const notes = document.getElementById('modal-payment-notes').value;
+            
+            if (!amount || !paymentDate) {
+                alert('Please enter payment date and amount');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/record_payment', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        player, 
+                        amount: parseFloat(amount), 
+                        method, 
+                        notes,
+                        payment_date: paymentDate
+                    })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    alert('Payment recorded successfully!');
+                    closeModal('payment-modal');
+                    location.reload();
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                alert('Error recording payment: ' + error);
+            }
+        }
+        
+        // Subscription functions
+        function updateSubAmount() {
+            const type = document.getElementById('sub-type').value;
+            const duration = parseInt(document.getElementById('sub-duration').value) || 1;
+            
+            let monthlyRate = 50; // Default monthly rate
+            if (type === 'quarterly') monthlyRate = 45;
+            if (type === 'annual') monthlyRate = 40;
+            
+            document.getElementById('sub-amount').value = (monthlyRate * duration).toFixed(2);
+        }
+        
+        async function submitSubscription() {
+            const player = document.getElementById('sub-player').value;
+            const startDate = document.getElementById('sub-start-date').value;
+            const type = document.getElementById('sub-type').value;
+            const duration = parseInt(document.getElementById('sub-duration').value);
+            const amount = parseFloat(document.getElementById('sub-amount').value);
+            const autoRenew = document.getElementById('sub-auto-renew').checked;
+            
+            if (!player || !amount || !duration || !startDate) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/add_subscription', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        player, 
+                        type, 
+                        duration, 
+                        amount, 
+                        autoRenew,
+                        start_date: startDate
+                    })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    alert('Subscription added successfully!');
+                    closeModal('subscription-modal');
+                    switchTab('subscriptions');
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                alert('Error adding subscription: ' + error);
+            }
+        }
+        
+        // Purchase functions
+        function updateShareAmount() {
+            const amount = parseFloat(document.getElementById('purchase-amount').value) || 0;
+            const selected = document.querySelectorAll('#purchase-players input[type="checkbox"]:checked').length;
+            
+            const share = selected > 0 ? amount / selected : 0;
+            document.getElementById('individual-share').textContent = share.toFixed(2);
+        }
+        
+        async function submitPurchase() {
+            const purchaseDate = document.getElementById('purchase-date').value;
+            const item = document.getElementById('purchase-item').value;
+            const amount = parseFloat(document.getElementById('purchase-amount').value);
+            const description = document.getElementById('purchase-description').value;
+            
+            const selectedPlayers = Array.from(
+                document.querySelectorAll('#purchase-players input[type="checkbox"]:checked')
+            ).map(cb => cb.value);
+            
+            if (!item || !amount || selectedPlayers.length === 0 || !purchaseDate) {
+                alert('Please fill in all required fields and select at least one player');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/add_shared_purchase', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        item, 
+                        amount, 
+                        players: selectedPlayers, 
+                        description,
+                        purchase_date: purchaseDate
+                    })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    alert('Shared purchase added successfully!');
+                    closeModal('purchase-modal');
+                    switchTab('purchases');
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                alert('Error adding purchase: ' + error);
+            }
+        }
+        
+        // Load data functions
+        async function loadTransactions() {
+            const player = document.getElementById('filter-player')?.value || '';
+            const type = document.getElementById('filter-type')?.value || '';
+            const category = document.getElementById('filter-category')?.value || '';
+            const startDate = document.getElementById('filter-start-date')?.value || '';
+            const endDate = document.getElementById('filter-end-date')?.value || '';
+            
+            try {
+                const params = new URLSearchParams({ player, type, category, startDate, endDate });
+                const response = await fetch(`/get_transactions?${params}`);
+                const result = await response.json();
+                
+                let html = '<table><thead><tr>';
+                html += '<th>Date</th><th>Player</th><th>Type</th><th>Category</th>';
+                html += '<th>Amount</th><th>Description</th><th>Status</th></tr></thead><tbody>';
+                
+                result.transactions.forEach(trans => {
+                    const statusClass = trans.status === 'completed' ? 'success' : 'warning';
+                    html += `<tr>
+                        <td>${trans.date}</td>
+                        <td><strong>${trans.player_name}</strong></td>
+                        <td><span class="badge badge-${trans.type === 'payment' ? 'success' : 'info'}">${trans.type.toUpperCase()}</span></td>
+                        <td>${trans.category}</td>
+                        <td><strong>${parseFloat(trans.amount).toFixed(2)}</strong></td>
+                        <td>${trans.description}</td>
+                        <td><span class="badge badge-${statusClass}">${trans.status.toUpperCase()}</span></td>
+                    </tr>`;
+                });
+                
+                html += '</tbody></table>';
+                document.getElementById('transactions-table').innerHTML = html;
+            } catch (error) {
+                console.error('Error loading transactions:', error);
+            }
+        }
+        
+        async function loadSubscriptions() {
+            try {
+                const response = await fetch('/get_subscriptions');
+                const result = await response.json();
+                
+                let html = '';
+                result.subscriptions.forEach(sub => {
+                    const statusClass = sub.status === 'active' ? 'success' : 
+                                      sub.status === 'expired' ? 'danger' : 'warning';
+                    html += `<tr>
+                        <td><strong>${sub.player_name}</strong></td>
+                        <td>${sub.subscription_type}</td>
+                        <td>${sub.start_date}</td>
+                        <td>${sub.expiry_date}</td>
+                        <td>${parseFloat(sub.amount).toFixed(2)}</td>
+                        <td><span class="badge badge-${statusClass}">${sub.status.toUpperCase()}</span></td>
+                        <td>${sub.auto_renew === 'yes' ? '✅' : '❌'}</td>
+                        <td class="no-print">
+                            <button class="btn btn-primary" onclick="renewSubscription('${sub.player_name}')">Renew</button>
+                        </td>
+                    </tr>`;
+                });
+                
+                document.getElementById('subscriptions-table').innerHTML = html;
+            } catch (error) {
+                console.error('Error loading subscriptions:', error);
+            }
+        }
+        
+        async function loadPurchases() {
+            try {
+                const response = await fetch('/get_purchases');
+                const result = await response.json();
+                
+                let html = '';
+                result.purchases.forEach(purchase => {
+                    html += `<tr>
+                        <td>${purchase.date}</td>
+                        <td><strong>${purchase.item_name}</strong></td>
+                        <td>${parseFloat(purchase.total_amount).toFixed(2)}</td>
+                        <td>${purchase.split_between}</td>
+                        <td>${parseFloat(purchase.individual_share).toFixed(2)}</td>
+                        <td>${purchase.description}</td>
+                    </tr>`;
+                });
+                
+                document.getElementById('purchases-table').innerHTML = html;
+            } catch (error) {
+                console.error('Error loading purchases:', error);
+            }
+        }
+        
+        function applyFilters() {
+            loadTransactions();
+        }
+        
+        function clearFilters() {
+            document.getElementById('filter-player').value = '';
+            document.getElementById('filter-type').value = '';
+            document.getElementById('filter-category').value = '';
+            document.getElementById('filter-start-date').value = '';
+            document.getElementById('filter-end-date').value = '';
+            loadTransactions();
+        }
+        
+        async function viewPlayerDetails(playerName) {
+            try {
+                const response = await fetch(`/get_player_summary?player=${encodeURIComponent(playerName)}`);
+                const result = await response.json();
+                
+                if (!result.success) {
+                    alert('Error loading player details');
+                    return;
+                }
+                
+                const summary = result.summary;
+                const account = summary.account;
+                const subscription = summary.subscription;
+                
+                let html = `
+                    <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                        <h3>${playerName}</h3>
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-top: 15px;">
+                            <div>
+                                <div style="color: #666;">Total Charges</div>
+                                <div style="font-size: 24px; font-weight: bold;">${account.total_charges}</div>
+                            </div>
+                            <div>
+                                <div style="color: #666;">Total Payments</div>
+                                <div style="font-size: 24px; font-weight: bold; color: #28a745;">${account.total_payments}</div>
+                            </div>
+                            <div>
+                                <div style="color: #666;">Outstanding Balance</div>
+                                <div style="font-size: 24px; font-weight: bold; color: ${parseFloat(account.outstanding_balance) > 0 ? '#dc3545' : '#28a745'};">
+                                    ${account.outstanding_balance}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                if (subscription) {
+                    const statusColor = subscription.status === 'active' ? '#28a745' : '#dc3545';
+                    html += `
+                        <div style="background: #e7f3ff; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                            <h4>Subscription Details</h4>
+                            <p><strong>Type:</strong> ${subscription.subscription_type}</p>
+                            <p><strong>Status:</strong> <span style="color: ${statusColor}; font-weight: bold;">${subscription.status.toUpperCase()}</span></p>
+                            <p><strong>Expiry Date:</strong> ${subscription.expiry_date}</p>
+                            <p><strong>Auto-Renew:</strong> ${subscription.auto_renew === 'yes' ? '✅ Yes' : '❌ No'}</p>
+                        </div>
+                    `;
+                }
+                
+                html += '<h4>Recent Transactions</h4>';
+                if (summary.recent_transactions.length > 0) {
+                    html += '<table style="font-size: 14px;"><thead><tr>';
+                    html += '<th>Date</th><th>Type</th><th>Amount</th><th>Description</th><th>Status</th>';
+                    html += '</tr></thead><tbody>';
+                    
+                    summary.recent_transactions.forEach(trans => {
+                        const statusClass = trans.status === 'completed' ? 'success' : 'warning';
+                        html += `<tr>
+                            <td>${trans.date}</td>
+                            <td><span class="badge badge-${trans.type === 'payment' ? 'success' : 'info'}">${trans.type}</span></td>
+                            <td>${parseFloat(trans.amount).toFixed(2)}</td>
+                            <td>${trans.description}</td>
+                            <td><span class="badge badge-${statusClass}">${trans.status}</span></td>
+                        </tr>`;
+                    });
+                    
+                    html += '</tbody></table>';
+                } else {
+                    html += '<p style="color: #666;">No recent transactions</p>';
+                }
+                
+                document.getElementById('player-details-content').innerHTML = html;
+                document.getElementById('player-details-modal').style.display = 'flex';
+            } catch (error) {
+                alert('Error loading player details: ' + error);
+            }
+        }
+        
+        async function emailStatement(playerName) {
+            const email = prompt(`Enter email address for ${playerName}:`);
+            if (!email) return;
+            
+            try {
+                const response = await fetch('/email_statement', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ player: playerName, email })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    alert('Statement sent successfully to ' + email);
+                } else {
+                    alert('Error: ' + result.error);
+                }
+            } catch (error) {
+                alert('Error sending statement: ' + error);
+            }
+        }
+        
+        function renewSubscription(playerName) {
+            document.getElementById('sub-player').value = playerName;
+            openSubscriptionModal();
+        }
+        
+        // Load initial data
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set default dates to today
+            const today = new Date().toISOString().split('T')[0];
+            
+            if (document.getElementById('payment-date')) {
+                document.getElementById('payment-date').value = today;
+            }
+            
+            // Set default date filters to current month
+            const firstDay = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+            
+            if (document.getElementById('filter-start-date')) {
+                document.getElementById('filter-start-date').value = firstDay.toISOString().split('T')[0];
+                document.getElementById('filter-end-date').value = today;
+            }
+        });
+    </script>
+</body>
+</html>

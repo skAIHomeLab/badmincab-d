@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>BadminCAB - Session Report</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='BadminPorul.png') }}">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 1200px;
+            margin: auto;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            border-bottom: 3px solid #007bff;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #555;
+            margin-top: 30px;
+            border-bottom: 2px solid #ddd;
+            padding-bottom: 8px;
+        }
+        .controls {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .controls label {
+            display: inline-block;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+        .controls input, .controls button {
+            padding: 8px 12px;
+            margin: 5px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        .controls button {
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .controls button:hover {
+            background: #0056b3;
+        }
+        .controls .secondary {
+            background: #6c757d;
+        }
+        .controls .secondary:hover {
+            background: #545b62;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .stat-card .label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        table th {
+            background: #007bff;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: bold;
+        }
+        table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #ddd;
+        }
+        table tr:hover {
+            background: #f8f9fa;
+        }
+        .type-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .type-full {
+            background: #28a745;
+            color: white;
+        }
+        .type-casual {
+            background: #ffc107;
+            color: #000;
+        }
+        .summary-box {
+            background: #e7f3ff;
+            border: 2px solid #007bff;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .summary-box h3 {
+            margin-top: 0;
+            color: #007bff;
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #ccc;
+        }
+        .summary-row:last-child {
+            border-bottom: none;
+            font-weight: bold;
+            font-size: 18px;
+            margin-top: 10px;
+            padding-top: 15px;
+            border-top: 2px solid #007bff;
+        }
+        .action-buttons {
+            margin: 20px 0;
+            text-align: center;
+        }
+        .action-buttons button {
+            padding: 12px 24px;
+            margin: 5px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .action-buttons button:hover {
+            background: #218838;
+        }
+        .action-buttons .secondary {
+            background: #6c757d;
+        }
+        .action-buttons .secondary:hover {
+            background: #545b62;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 800px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .modal-content h2 {
+            margin-top: 0;
+        }
+        .player-type-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+        .player-type-row select {
+            padding: 6px 12px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-size: 18px;
+        }
+        @media print {
+            .controls, .action-buttons {
+                display: none;
+            }
+            body {
+                background: white;
+            }
+            .container {
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 BadminCAB Session Report</h1>
+        
+        <div class="controls">
+            <label for="report-date">Select Date:</label>
+            <input type="date" id="report-date" value="{{ selected_date }}">
+            
+            <label for="court-hire">Court Fee ($):</label>
+            <input type="number" id="court-hire" value="{{ court_hire_charge }}" step="0.01" min="0" max="15">
+            
+            <label for="shuttle-count">Shuttles Used:</label>
+            <input type="number" id="shuttle-count" value="{{ shuttle_count }}" min="0" max="15">
+            
+            <label for="other-expenses">Other Expenses ($):</label>
+            <input type="number" id="other-expenses" value="{{ other_expenses }}" step="0.01" min="0" max="15">
+			<br>
+            <button onclick="loadReport()">📊 Run Report</button>
+            <button onclick="openPlayerSettings()" class="secondary">👥 Manage Player Types</button>
+            <button onclick="openReportSettings()" class="secondary">⚙️ Settings</button>
+            <button onclick="window.location.href='/'" class="secondary">🏠 Home</button>
+        </div>
+
+        {% if summary.total_players > 0 %}
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="label">Total Rounds</div>
+                <div class="value">{{ summary.total_rounds }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Total Matches</div>
+                <div class="value">{{ summary.total_matches }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Players</div>
+                <div class="value">{{ summary.total_players }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Shuttles Used</div>
+                <div class="value">{{ shuttle_count }}</div>
+            </div>
+        </div>
+
+        <h2>💰 Player Costs Breakdown</h2>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Player Name</th>
+                    <th>Type</th>
+                    <th>Sessions Played</th>
+                    <th>Shuttle Share ($)</th>
+                    <th>Total Cost ($)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for player in costs.players %}
+                <tr>
+                    <td>{{ player.name }}</td>
+                    <td>
+                        <span class="type-badge type-{{ player.type }}">
+                            {{ player.type|upper }}
+                        </span>
+                    </td>
+                    <td>{{ player.sessions }}</td>
+                    <td>${{ "%.2f"|format(player.shuttle_share) }}</td>
+                    <td><strong>${{ "%.2f"|format(player.cost) }}</strong></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="summary-box">
+            <h3>💵 Financial Summary</h3>
+            <div class="summary-row">
+                <span>Charge Model:</span>
+                <span><strong>{{ 'Fixed Charge for Casual Players' if settings.casual_charge_type == 'fixed' else 'Equal Split for All Players' }}</strong></span>
+            </div>
+            <div class="summary-row">
+                <span>Court Hire Charge:</span>
+                <span>${{ "%.2f"|format(costs.total_court_hire) }}</span>
+            </div>
+            <div class="summary-row">
+                <span>Shuttles Used ({{ costs.total_shuttles }} × ${{ "%.2f"|format(costs.shuttle_cost_per_unit) }}):</span>
+                <span>${{ "%.2f"|format(costs.total_shuttle_cost) }}</span>
+            </div>
+            <div class="summary-row">
+                <span>Other Expenses:</span>
+                <span>${{ "%.2f"|format(costs.other_expenses) }}</span>
+            </div>
+            <div class="summary-row">
+                <span><strong>Total Base Cost (Court + Shuttles + Other):</strong></span>
+                <span><strong>${{ "%.2f"|format(costs.total_base_cost) }}</strong></span>
+            </div>
+            <div class="summary-row">
+                <span>Casual Players Contribution ({{ costs.casual_member_count }} players):</span>
+                <span>${{ "%.2f"|format(costs.total_casual_charges) }}</span>
+            </div>
+            <div class="summary-row">
+                <span>Full Members Split ({{ costs.full_member_count }} members):</span>
+                <span>${{ "%.2f"|format(costs.remaining_for_full_members) }}</span>
+            </div>
+            <div class="summary-row">
+                <span>Total Collected:</span>
+                <span>${{ "%.2f"|format(costs.total_collected) }}</span>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button onclick="window.print()">🖨️ Print Report</button>
+            <button onclick="exportCSV()" class="secondary">📥 Export CSV</button>
+			<button onclick="postSessionCharges()" class="secondary">💰 Post Charges to Accounts</button>
+        </div>
+        {% else %}
+        <div class="no-data">
+            <p>🔭 No match data found for {{ selected_date }}</p>
+            <p>Please select a different date or run some matches first.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Player Type Management Modal -->
+    <div id="player-modal" class="modal">
+        <div class="modal-content">
+            <h2>👥 Manage Player Types</h2>
+            <p>Set whether each player is a Full Member or Casual Player:</p>
+            <div id="player-list"></div>
+            <div style="text-align: right; margin-top: 20px;">
+                <button onclick="savePlayerTypes()" style="padding: 10px 20px; background: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">💾 Save Changes</button>
+                <button onclick="closePlayerModal()" style="padding: 10px 20px; background: #6c757d; color: white; border: none; border-radius: 5px; cursor: pointer; margin-left: 10px;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Settings Modal -->
+    <div id="settings-modal" class="modal">
+        <div class="modal-content">
+            <h2>⚙️ Report Settings</h2>
+            <div style="margin: 20px 0;">
+                <label style="display: block; margin-bottom: 15px;">
+                    <strong>Casual Player Charge Type:</strong><br>
+                    <select id="casual-charge-type" style="width: 220px; padding: 8px; margin-top: 5px;">
+                        <option value="fixed" {% if settings.casual_charge_type == 'fixed' %}selected{% endif %}>Fixed Charge</option>
+                        <option value="split" {% if settings.casual_charge_type == 'split' %}selected{% endif %}>Split Equally with Full Members</option>
+                    </select>
+                </label>
+                <label style="display: block; margin-bottom: 15px;">
+                    <strong>Casual Player Charge per Session ($):</strong><br>
+                    <small style="color: #666;">(Only applies when "Fixed Charge" is selected)</small><br>
+                    <input type="number" id="casual-charge" value="{{ settings.casual_charge_per_session }}" 
+                           step="0.01" min="0" style="width: 200px; padding: 8px; margin-top: 5px;">
+                </label>
+                <label style="display: block; margin-bottom: 15px;">
+                    <strong>Shuttle Cost per Unit ($):</strong><br>
+                    <input type="number" id="shuttle-cost" value="{{ settings.shuttle_cost }}" 
+                           step="0.01" min="0" style="width: 200px; padding: 8px; margin-top: 5px;">
+                </label>
+                <label style="display: block; margin-bottom: 15px;">
+                    <strong>Default Court Hire Charge ($):</strong><br>
+                    <input type="number" id="default-hire" value="{{ settings.default_court_hire }}" 
+                           step="0.01" min="0" style="width: 200px; padding: 8px; margin-top: 5px;">
+                </label>
+            </div>
+            <div style="text-align: right; margin-top: 20px;">
+                <button onclick="saveSettings()" style="padding: 10px 20px; background: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">💾 Save Settings</button>
+                <button onclick="closeSettingsModal()" style="padding: 10px 20px; background: #6c757d; color: white; border: none; border-radius: 5px; cursor: pointer; margin-left: 10px;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function loadReport() {
+            const date = document.getElementById('report-date').value;
+            const courtHire = document.getElementById('court-hire').value;
+            const shuttleCount = document.getElementById('shuttle-count').value;
+            const otherExpenses = document.getElementById('other-expenses').value;
+            window.location.href = `/report?date=${date}&court_hire=${courtHire}&shuttle_count=${shuttleCount}&other_expenses=${otherExpenses}`;
+        }
+
+        async function openPlayerSettings() {
+            try {
+                const response = await fetch('/get_players_for_report');
+                const data = await response.json();
+                
+                const listDiv = document.getElementById('player-list');
+                listDiv.innerHTML = '';
+                
+                if (data.players && data.players.length > 0) {
+                    data.players.forEach(player => {
+                        const row = document.createElement('div');
+                        row.className = 'player-type-row';
+                        row.innerHTML = `
+                            <span><strong>${player.name}</strong></span>
+                            <select data-player="${player.name_with_pair}">
+                                <option value="full" ${player.type === 'full' ? 'selected' : ''}>Full Member</option>
+                                <option value="casual" ${player.type === 'casual' ? 'selected' : ''}>Casual Player</option>
+                            </select>
+                        `;
+                        listDiv.appendChild(row);
+                    });
+                } else {
+                    listDiv.innerHTML = '<p style="text-align: center; color: #666;">No players found. Please add players first.</p>';
+                }
+                
+                document.getElementById('player-modal').style.display = 'flex';
+            } catch (error) {
+                console.error('Error loading players:', error);
+                alert('Error loading players. Please try again.');
+            }
+        }
+
+        function closePlayerModal() {
+            document.getElementById('player-modal').style.display = 'none';
+        }
+
+        async function savePlayerTypes() {
+            const selects = document.querySelectorAll('#player-list select');
+            const playerTypes = {};
+            
+            selects.forEach(select => {
+                playerTypes[select.dataset.player] = select.value;
+            });
+            
+            try {
+                const response = await fetch('/save_player_types', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ player_types: playerTypes })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    alert('Player types saved successfully!');
+                    closePlayerModal();
+                    loadReport();
+                } else {
+                    alert('Error saving player types');
+                }
+            } catch (error) {
+                console.error('Error saving player types:', error);
+                alert('Error saving player types. Please try again.');
+            }
+        }
+
+        function openReportSettings() {
+            document.getElementById('settings-modal').style.display = 'flex';
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settings-modal').style.display = 'none';
+        }
+
+        async function saveSettings() {
+            const casualChargeType = document.getElementById('casual-charge-type').value;
+            const casualCharge = document.getElementById('casual-charge').value;
+            const shuttleCost = document.getElementById('shuttle-cost').value;
+            const defaultHire = document.getElementById('default-hire').value;
+            
+            try {
+                const response = await fetch('/save_report_settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        casual_charge_type: casualChargeType,
+                        casual_charge_per_session: parseFloat(casualCharge),
+                        shuttle_cost: parseFloat(shuttleCost),
+                        default_court_hire: parseFloat(defaultHire)
+                    })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    alert('Settings saved successfully!');
+                    closeSettingsModal();
+                    loadReport();
+                } else {
+                    alert('Error saving settings');
+                }
+            } catch (error) {
+                console.error('Error saving settings:', error);
+                alert('Error saving settings. Please try again.');
+            }
+        }
+
+        function exportCSV() {
+            const date = document.getElementById('report-date').value;
+            const courtHire = document.getElementById('court-hire').value;
+            const shuttleCount = document.getElementById('shuttle-count').value;
+            const otherExpenses = document.getElementById('other-expenses').value;
+            window.location.href = `/export_report_csv?date=${date}&court_hire=${courtHire}&shuttle_count=${shuttleCount}&other_expenses=${otherExpenses}`;
+        }
+		async function postSessionCharges() {
+			const date = document.getElementById('report-date').value;
+			
+			// Get charges from the report
+			const charges = {};
+			const rows = document.querySelectorAll('table tbody tr');
+			rows.forEach(row => {
+				const cells = row.cells;
+				if (cells.length >= 5) {
+					const playerName = cells[0].textContent.trim();
+					const cost = parseFloat(cells[4].textContent.replace('$', ''));
+					if (playerName && cost > 0) {
+						charges[playerName] = cost;
+					}
+				}
+			});
+			
+			if (Object.keys(charges).length === 0) {
+				alert('No charges to post');
+				return;
+			}
+			
+			const confirmed = confirm(`Post charges for ${Object.keys(charges).length} players to their accounts?`);
+			if (!confirmed) return;
+			
+			try {
+				const response = await fetch('/post_session_charges', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ session_date: date, charges: charges })
+				});
+				
+				const result = await response.json();
+				if (result.success) {
+					alert(`Success! Posted charges for ${result.posted}/${result.total} players`);
+				} else {
+					alert('Error: ' + result.error);
+				}
+			} catch (error) {
+				alert('Error posting charges: ' + error);
+			}
+		}
+    </script>
+</body>
+</html>
